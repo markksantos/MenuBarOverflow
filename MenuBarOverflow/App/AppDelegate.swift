@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     lazy var menuBarScanner = MenuBarScanner()
     lazy var clickForwarder = ClickForwarder()
 
+    private let scanQueue = DispatchQueue(label: "com.menubaroverflow.scan", qos: .userInitiated)
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
         setupPopover()
@@ -63,8 +65,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showPopover() {
         if let button = statusItem.button {
+            // Re-check permissions every time the panel opens so a grant made in
+            // System Settings while the app was running is reflected immediately.
+            permissionService.checkAllPermissions(appState: appState)
             performScan()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
             eventMonitor?.start()
         }
     }
@@ -75,10 +81,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func performScan() {
-        guard appState.hasScreenRecordingPermission else { return }
-        let items = menuBarScanner.scan()
-        DispatchQueue.main.async {
-            self.appState.menuBarItems = items
+        guard appState.hasScreenRecordingPermission else {
+            appState.menuBarItems = []
+            return
+        }
+        // Window enumeration + per-item screenshot capture + AX lookups can take
+        // tens of milliseconds; run off the main thread to keep the panel snappy.
+        scanQueue.async { [weak self] in
+            guard let self else { return }
+            let items = self.menuBarScanner.scan()
+            DispatchQueue.main.async {
+                self.appState.menuBarItems = items
+            }
         }
     }
 

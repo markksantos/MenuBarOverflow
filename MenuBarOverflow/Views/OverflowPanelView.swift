@@ -88,14 +88,26 @@ struct OverflowPanelView: View {
                     .foregroundColor(.secondary)
             }
             Spacer()
-            Button("Quit") {
-                NSApplication.shared.terminate(nil)
-            }
-            .buttonStyle(.borderless)
-            .font(.caption2)
-            .foregroundColor(.secondary)
+            optionsMenu
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
+    }
+
+    private var optionsMenu: some View {
+        Menu {
+            Toggle("Launch at Login", isOn: $appState.launchAtLogin)
+            Divider()
+            Button("Quit MenuBarOverflow") {
+                NSApplication.shared.terminate(nil)
+            }
+            .keyboardShortcut("q")
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Options")
     }
 }
