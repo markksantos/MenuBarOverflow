@@ -25,23 +25,13 @@ struct NotchDetector {
         if let auxRight = screen.auxiliaryTopRightArea,
            let auxLeft = screen.auxiliaryTopLeftArea {
             // The notch sits between the right edge of the left safe area and the
-            // left edge of the right safe area.
-            let notchLeft = auxLeft.maxX
-            let notchRight = auxRight.minX
-            let notchWidth = max(0, notchRight - notchLeft)
-
-            // The menu bar occupies the strip between the full frame top and the
-            // visible-frame top. CGWindowList bounds use a top-left origin, and
-            // the menu bar is at the very top, so the notch rect spans y 0…height.
-            let menuBarHeight = frame.maxY - visibleFrame.maxY
-
-            let notchRect = CGRect(
-                x: notchLeft,
-                y: 0,
-                width: notchWidth,
-                height: menuBarHeight
+            // left edge of the right safe area. The menu bar occupies the strip
+            // between the full frame top and the visible-frame top.
+            return notchInfo(
+                auxLeftMaxX: auxLeft.maxX,
+                auxRightMinX: auxRight.minX,
+                menuBarHeight: frame.maxY - visibleFrame.maxY
             )
-            return NotchInfo(hasNotch: notchWidth > 0, notchRect: notchRect)
         }
 
         return NotchInfo(hasNotch: false, notchRect: .zero)
@@ -52,5 +42,24 @@ struct NotchDetector {
         let info = detect()
         guard info.hasNotch else { return false }
         return itemBounds.intersects(info.notchRect)
+    }
+
+    // MARK: - Pure geometry (testable without a real screen)
+
+    /// Compute the notch rectangle from raw screen geometry. Pulled out of
+    /// `detect()` so it can be unit-tested without an attached display.
+    ///
+    /// - Parameters:
+    ///   - auxLeftMaxX: right edge of the unobscured top-left area (global X).
+    ///   - auxRightMinX: left edge of the unobscured top-right area (global X).
+    ///   - menuBarHeight: height of the menu bar strip in points.
+    /// - Returns: a `NotchInfo`; `hasNotch` is false when the width is non-positive.
+    static func notchInfo(auxLeftMaxX: CGFloat,
+                          auxRightMinX: CGFloat,
+                          menuBarHeight: CGFloat) -> NotchInfo {
+        let width = max(0, auxRightMinX - auxLeftMaxX)
+        guard width > 0 else { return NotchInfo(hasNotch: false, notchRect: .zero) }
+        let rect = CGRect(x: auxLeftMaxX, y: 0, width: width, height: menuBarHeight)
+        return NotchInfo(hasNotch: true, notchRect: rect)
     }
 }

@@ -21,6 +21,8 @@
 		A100000B /* MenuBarItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000B /* MenuBarItemView.swift */; };
 		A100000C /* PermissionPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000C /* PermissionPromptView.swift */; };
 		A100000D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000D /* Assets.xcassets */; };
+		T1000001 /* NotchDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T2000001 /* NotchDetectorTests.swift */; };
+		T1000002 /* AppStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T2000002 /* AppStateTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,10 +43,20 @@
 		B100000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B100000F /* MenuBarOverflow.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MenuBarOverflow.entitlements; sourceTree = "<group>"; };
 		C1000001 /* MenuBarOverflow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MenuBarOverflow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		T2000001 /* NotchDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchDetectorTests.swift; sourceTree = "<group>"; };
+		T2000002 /* AppStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateTests.swift; sourceTree = "<group>"; };
+		C1000002 /* MenuBarOverflowTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MenuBarOverflowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		D1000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D2000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -58,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				E1000002 /* MenuBarOverflow */,
+				E2000001 /* MenuBarOverflowTests */,
 				E1000007 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -121,8 +134,18 @@
 			isa = PBXGroup;
 			children = (
 				C1000001 /* MenuBarOverflow.app */,
+				C1000002 /* MenuBarOverflowTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E2000001 /* MenuBarOverflowTests */ = {
+			isa = PBXGroup;
+			children = (
+				T2000001 /* NotchDetectorTests.swift */,
+				T2000002 /* AppStateTests.swift */,
+			);
+			path = MenuBarOverflowTests;
 			sourceTree = "<group>";
 		};
 		E1000008 /* Resources */ = {
@@ -153,6 +176,23 @@
 			productReference = C1000001 /* MenuBarOverflow.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F2000001 /* MenuBarOverflowTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = G2000001 /* Build configuration list for PBXNativeTarget "MenuBarOverflowTests" */;
+			buildPhases = (
+				D2000002 /* Sources */,
+				D2000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				P2000001 /* PBXTargetDependency */,
+			);
+			name = MenuBarOverflowTests;
+			productName = MenuBarOverflowTests;
+			productReference = C1000002 /* MenuBarOverflowTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -165,6 +205,10 @@
 				TargetAttributes = {
 					F1000001 = {
 						CreatedOnToolsVersion = 15.4;
+					};
+					F2000001 = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = F1000001;
 					};
 				};
 			};
@@ -182,6 +226,7 @@
 			projectRoot = "";
 			targets = (
 				F1000001 /* MenuBarOverflow */,
+				F2000001 /* MenuBarOverflowTests */,
 			);
 		};
 /* End PBXProject section */
@@ -218,7 +263,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D2000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				T1000001 /* NotchDetectorTests.swift in Sources */,
+				T1000002 /* AppStateTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		Q2000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F1000002 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F1000001;
+			remoteInfo = MenuBarOverflow;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		P2000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F1000001 /* MenuBarOverflow */;
+			targetProxy = Q2000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		H1000001 /* Debug */ = {
@@ -313,6 +385,40 @@
 			};
 			name = Release;
 		};
+		H2000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.menubaroverflow.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MenuBarOverflow.app/Contents/MacOS/MenuBarOverflow";
+			};
+			name = Debug;
+		};
+		H2000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.menubaroverflow.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MenuBarOverflow.app/Contents/MacOS/MenuBarOverflow";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -330,6 +436,15 @@
 			buildConfigurations = (
 				H1000003 /* Debug */,
 				H1000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		G2000001 /* Build configuration list for PBXNativeTarget "MenuBarOverflowTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				H2000001 /* Debug */,
+				H2000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
