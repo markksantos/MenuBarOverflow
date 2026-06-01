@@ -17,24 +17,31 @@ struct NotchDetector {
         let frame = screen.frame
         let visibleFrame = screen.visibleFrame
 
-        // auxiliaryTopRightArea is non-nil on notched MacBooks
+        // `auxiliaryTopLeftArea` / `auxiliaryTopRightArea` are non-nil only on
+        // notched displays. They are already expressed in global screen
+        // coordinates (they include the screen's frame origin), so we must NOT
+        // add `frame.origin.x` again — doing so would double-count the offset on
+        // a non-primary display.
         if let auxRight = screen.auxiliaryTopRightArea,
            let auxLeft = screen.auxiliaryTopLeftArea {
-            // The notch sits between the left safe area's right edge and the right safe area's left edge
-            // These rects are in screen coordinates (origin bottom-left), convert to CG (top-left)
-            let notchLeft = auxLeft.maxX + frame.origin.x
-            let notchRight = auxRight.origin.x + frame.origin.x
-            let notchWidth = notchRight - notchLeft
+            // The notch sits between the right edge of the left safe area and the
+            // left edge of the right safe area.
+            let notchLeft = auxLeft.maxX
+            let notchRight = auxRight.minX
+            let notchWidth = max(0, notchRight - notchLeft)
+
+            // The menu bar occupies the strip between the full frame top and the
+            // visible-frame top. CGWindowList bounds use a top-left origin, and
+            // the menu bar is at the very top, so the notch rect spans y 0…height.
             let menuBarHeight = frame.maxY - visibleFrame.maxY
 
-            // CG coordinates: top-left origin
             let notchRect = CGRect(
                 x: notchLeft,
                 y: 0,
                 width: notchWidth,
                 height: menuBarHeight
             )
-            return NotchInfo(hasNotch: true, notchRect: notchRect)
+            return NotchInfo(hasNotch: notchWidth > 0, notchRect: notchRect)
         }
 
         return NotchInfo(hasNotch: false, notchRect: .zero)

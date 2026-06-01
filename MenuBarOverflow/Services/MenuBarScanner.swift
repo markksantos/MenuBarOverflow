@@ -3,6 +3,10 @@ import ApplicationServices
 
 final class MenuBarScanner {
 
+    /// CoreGraphics window layer used for menu bar status items
+    /// (`kCGStatusWindowLevel`). Status item windows live on this layer.
+    private static let statusItemWindowLayer = 25
+
     /// Scan all menu bar status items using CGWindowList.
     func scan() -> [MenuBarItem] {
         guard let windowList = CGWindowListCopyWindowInfo(
@@ -18,7 +22,7 @@ final class MenuBarScanner {
 
         for entry in windowList {
             guard let layer = entry[kCGWindowLayer as String] as? Int,
-                  layer == 25 else { continue }
+                  layer == Self.statusItemWindowLayer else { continue }
 
             guard let boundsDict = entry[kCGWindowBounds as String] as? [String: CGFloat],
                   let x = boundsDict["X"],
@@ -28,10 +32,13 @@ final class MenuBarScanner {
 
             let bounds = CGRect(x: x, y: y, width: w, height: h)
 
-            // Filter: must be in the menu bar region and reasonably sized for a status item
+            // Filter: must sit in the menu bar strip and be sized like a status item.
+            // Status items are short, anchored near the top, and a few-to-tens of
+            // points wide. The width ceiling also rejects the full-width menu bar
+            // background window that the window server draws at the same layer.
             guard bounds.height <= menuBarHeight + 4,
-                  bounds.width > 0, bounds.width < 200,
-                  bounds.origin.y < menuBarHeight + 4 else { continue }
+                  bounds.origin.y < menuBarHeight + 4,
+                  bounds.width >= 8, bounds.width <= 150 else { continue }
 
             let windowID = entry[kCGWindowNumber as String] as? CGWindowID ?? 0
             let ownerName = entry[kCGWindowOwnerName as String] as? String ?? "Unknown"
@@ -40,8 +47,9 @@ final class MenuBarScanner {
             // Skip our own status item
             if ownerPID == ProcessInfo.processInfo.processIdentifier { continue }
 
-            // Skip the system menu bar background window (very wide)
-            if ownerName == "Window Server" || bounds.width > 150 { continue }
+            // Belt-and-suspenders: also skip anything owned by the window server,
+            // which draws the menu bar background and other chrome at this layer.
+            if ownerName == "Window Server" || ownerName == "WindowServer" { continue }
 
             let bundleID = bundleIdentifier(for: ownerPID)
             let image = captureWindow(windowID: windowID)
